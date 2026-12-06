@@ -44,15 +44,17 @@ suivantes. Seules les zones dont le plancher est **sous le FL115** sont relevée
 - **Fond de carte** : plan, IGN, topographique…
 - **Masquer plancher ≥ FL** : masque les zones trop hautes pour vous (FL65 par défaut).
 - **Catégories** — le chiffre à droite de chaque case indique combien de zones elle fait apparaître :
-  - **Zones actives (interdites VFR)** : zones réglementées activées par NOTAM ou par les horaires d'un SUP ;
-  - **SUP activables** : zones activables sans NOTAM ; l'activité réelle se connaît par radio ou par téléphone
-    (numéros dans la fiche de la zone) ;
+  - **Zones actives (interdites VFR)** : zones réglementées activées par NOTAM ou par les horaires d'un SUP AIP ;
+  - **Zones de SUP AIP activables** : zones activables sans NOTAM ; l'activité réelle se connaît par radio ou par
+    téléphone (numéros dans la fiche de la zone) ;
   - **Zones W et D** : voltige, parachutage, drones, zones dangereuses. Le VFR n'y est pas interdit, mais vigilance ;
   - les NOTAM d'**activités sportives et récréatives et de drones** (parachutage, voltige, vol à voile, parapente,
     treuillage, aéromodélisme, vols de drones) ne sont **pas affichés**, comme les activités permanentes du même
     type (AIP ENR 5.5) : le VFR n'y est pas interdit, et leur nombre est indiqué en bas de la page. Les zones
     réglementées (ZRT, ZIT…), y compris celles créées pour des drones, restent affichées ;
-  - **SUP inactifs** et **NOTAM d'information** : masqués par défaut. Les interdictions qui ne visent que les drones
+  - **Zones de SUP AIP inactives** (hors de leurs horaires, ou activables par NOTAM et non activées) et **NOTAM
+    d'information** : masquées par défaut. Un SUP AIP est en vigueur ou non ; ce sont ses zones qui sont actives,
+    activables ou inactives. Les interdictions qui ne visent que les drones
     (survol interdit aux drones, ZIT drones) et les lâchers de ballons sonde sont classés en NOTAM
     d'information.
 - **Pays** : France, Belgique, Allemagne…
@@ -68,7 +70,7 @@ privée ou après effacement des données du site, on repart des réglages par d
 - La **liste** donne les zones affichées, avec leurs limites verticales et leurs horaires du jour. Un clic sur une
   zone la centre sur la carte.
 - Un **clic sur la carte** liste toutes les zones présentes en ce point. La fiche donne le NOTAM, les horaires, les
-  fréquences, les téléphones, et un lien **« lire le SUP »** vers le PDF officiel.
+  fréquences, les téléphones, et un lien **« lire le SUP AIP »** vers le PDF officiel.
 - **« ✕ Carte en grand »** masque le panneau pour voir la carte en plein écran.
 
 ## 4. Onglet « Export » : fichier OpenAir
@@ -87,11 +89,12 @@ instruments qui n'affichent que le nom, comme XCTrack, et dans les champs `AF` (
 
 Une zone décrite par le NOTAM lui-même (voltige, aéromodélisme, parachutage…) porte le **numéro du NOTAM** comme
 nom (ex. « W0240/26 ») ; le lieu (« JOIGNY AERODROME ») est donné à côté dans la liste et la fiche. Les zones
-d'une base ou d'un SUP gardent leur nom publié.
+d'une base ou d'un SUP AIP gardent leur nom publié.
 
-Pour une zone de SUP AIP, le nom de la zone se termine par le numéro du SUP (ex. « (R0750/26 SUP 042/26) »),
+Pour une zone de SUP AIP, le nom de la zone se termine par le numéro du SUP AIP, écrit court pour rester visible
+(ex. « (R0750/26 SUP 042/26) »),
 visible dans les infos de la zone de l'instrument ; le lien du PDF officiel est en commentaire dans le fichier. En
-vol, avec du réseau, la fiche de la zone sur la page donne aussi le lien « lire le SUP ».
+vol, avec du réseau, la fiche de la zone sur la page donne aussi le lien « lire le SUP AIP ».
 
 Chaque zone porte aussi ses **horaires d'activation** (lignes `AA`, en UTC, tous les créneaux du relevé, soit
 jusqu'à 48 h) et son champ D en commentaire. Les logiciels qui lisent `AA` (SeeYou ; XCSoar dans une version
@@ -116,11 +119,13 @@ affiche toutes les zones en permanence — vérifiez alors l'horaire dans le nom
   (« approx. », pointillé).
 - Une zone désactivée **avant l'heure du relevé** n'y figure plus, même avec « créneaux terminés ».
 - Pour les **SUP AIP**, ce sont les dates du **listing des SUP du SIA** qui font foi (elles peuvent être corrigées
-  en rouge, plus courtes ou plus longues que dans le PDF du SUP). La page les applique ; un SUP en vigueur sans
-  trigger NOTAM apparaît aussi (« SUP en vigueur d'après le listing SIA »). Quand le listing a prolongé un SUP, la
+  en rouge, plus courtes ou plus longues que dans le PDF du SUP AIP). La page les applique ; un SUP AIP en vigueur sans
+  trigger NOTAM apparaît aussi (« SUP AIP en vigueur d'après le listing SIA »). Quand le listing a prolongé un SUP AIP, la
   fiche indique « horaires du PDF reconduits, à vérifier ». Une date corrigée par le SIA est signalée en orange
-  dans la fiche de la zone (« Date de fin du SUP … corrigée par le SIA »). La liste est relue à chaque relevé ; le bas de la page
+  dans la fiche de la zone (« Date de fin du SUP AIP … corrigée par le SIA »). La liste est relue à chaque relevé ; le bas de la page
   donne l'heure de lecture. Si le site du SIA n'a pas répondu, la page l'indique sous l'heure du relevé
-  (« Liste des SUP AIP non mise à jour ») : les dates des SUP sont alors celles de la dernière lecture.
-- Un SUP en vigueur dont le PDF n'a pas pu être lu, et qu'aucun NOTAM n'annonce, n'est pas tracé : il est listé en
+  (« Liste des SUP AIP : le site du SIA n'a pas répondu au relevé de … ») : les dates des SUP AIP sont alors
+  celles de la dernière lecture. Ce message concerne la lecture faite par le relevé automatique, pas le site vu
+  depuis votre navigateur.
+- Un SUP AIP en vigueur dont le PDF n'a pas pu être lu, et qu'aucun NOTAM n'annonce, n'est pas tracé : il est listé en
   orange en bas de la page (« SUP AIP en vigueur non lus : vérifier »), avec le lien vers son PDF. Lisez-le.

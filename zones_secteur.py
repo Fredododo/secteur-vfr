@@ -2270,6 +2270,11 @@ CAT_SUP_NON_ACTIVEE = "SUP AIP - activable, non activee"
 CAT_SUP_INACTIVE = "SUP AIP - inactive (horaires)"
 CAT_SUP_RADIO = "SUP AIP - activables"
 CATEGORIES = ["active", CAT_SUP_RADIO, CAT_SUP_VERIFIER, CAT_SUP_NON_ACTIVEE, CAT_SUP_INACTIVE, "info"]
+# Libelles des categories (commentaires OpenAir) : l'etat est celui de la zone ; un SUP AIP est seulement en vigueur
+CAT_LIBELLE = {"active": "Zone active", CAT_SUP_RADIO: "Zone de SUP AIP activable",
+               CAT_SUP_VERIFIER: "Zone de SUP AIP non interpretee",
+               CAT_SUP_NON_ACTIVEE: "Zone de SUP AIP activable par NOTAM, non activee",
+               CAT_SUP_INACTIVE: "Zone de SUP AIP inactive", "info": "NOTAM d'information"}
 NOTAM_ACTIVATION_RE = re.compile(r"(ACTIVABLE|ACTIVATED|ACTIVATION|ANNOUNCED)[^.]{0,60}\bBY\s+(?:A\s+)?(?:[\w-]+\s+)?NOTAM|"
                                  r"BY\s+NOTAM\s+(?:WITH|AT)")
 
@@ -2460,22 +2465,22 @@ def build_zones(notams, ctx, day, w0, w1, q_start, codes="R,W", plafond_fl=PLAFO
                     if hs:
                         zcat, act, activation = "active", hs, "horaires SUP"
                     else:
-                        zcat, motif = CAT_SUP_INACTIVE, "Hors des horaires d'activité du SUP"
+                        zcat, motif = CAT_SUP_INACTIVE, "hors de ses horaires d'activité"
                 elif mode == "notam":
-                    zcat, motif = CAT_SUP_NON_ACTIVEE, "Activable par NOTAM : aucun NOTAM d'activation publié"
+                    zcat, motif = CAT_SUP_NON_ACTIVEE, "aucun NOTAM d'activation publié"
                 elif mode == "radio" and sa.regles and not hs:
-                    zcat, motif = CAT_SUP_INACTIVE, "Hors des horaires d'activabilité du SUP"
+                    zcat, motif = CAT_SUP_INACTIVE, "hors de ses créneaux d'activabilité"
                 elif mode == "radio":
-                    zcat, motif = CAT_SUP_RADIO, "Activable sans NOTAM : activité réelle connue par radio ou téléphone"
+                    zcat, motif = CAT_SUP_RADIO, "activable sans NOTAM, activité réelle connue par radio ou téléphone"
                     if hs:
-                        act, motif = hs, motif + " (créneaux d'activabilité du SUP)"
+                        act, motif = hs, motif + " (créneaux d'activabilité de la zone)"
                 else:
-                    zcat, motif = CAT_SUP_VERIFIER, "Mode d'activation non interprété : lire le SUP"
+                    zcat, motif = CAT_SUP_VERIFIER, "lire le SUP AIP"
                 if sa and sa.prolonge and sa.regles:
-                    motif = (motif + " ; " if motif else "") + ("dates prolongées par le listing SIA : horaires du PDF "
+                    motif = (motif + " ; " if motif else "") + ("dates du SUP AIP prolongées par le listing SIA : horaires du PDF "
                                                                 "reconduits, à vérifier")
                 if sans_notam:
-                    motif = (motif + " ; " if motif else "") + "SUP en vigueur d'après le listing SIA (pas de trigger NOTAM)"
+                    motif = (motif + " ; " if motif else "") + "SUP AIP en vigueur d'après le listing SIA (pas de trigger NOTAM)"
             # Informations pratiques du SUP (frequences, gestionnaire, telephones, penetration)
             inf = sc.infos(ref) if (sc and ref and ref in sups) else {}
             freqs = " / ".join(f"{a} {f}" for a, f in inf.get("freqs", []))
@@ -2719,11 +2724,11 @@ def main():
             f.write("\n".join(head))
             f.write(f"* {title}\n")
             for r in sel:
-                f.write(f"\n* {r['notam']} Q{r['code']} - {r['categorie']} - geometrie : {r['geometrie']}\n")
+                f.write(f"\n* {r['notam']} Q{r['code']} - {CAT_LIBELLE.get(r['categorie'], r['categorie'])} - geometrie : {r['geometrie']}\n")
                 if r["sup_aip"]:
                     f.write(f"* SUP AIP {r['sup_aip']} {r['sup_titre'][:90]}\n")
                     if r.get("sup_du"):
-                        f.write(f"* SUP valide du {r['sup_du']} au {r['sup_au'] or '?'} (listing SIA"
+                        f.write(f"* SUP AIP valide du {r['sup_du']} au {r['sup_au'] or '?'} (listing SIA"
                                 + (", dates corrigees par le SIA" if r.get("sup_corrige") else "") + ")\n")
                     if r.get("sup_pdf"):
                         f.write(f"* SUP AIP {r['sup_aip']} (PDF officiel) : {r['sup_pdf']}\n")
@@ -2761,7 +2766,7 @@ def main():
     write_oa(f"zones_w_{tag}.txt", [r for r in rows if est_w(r) and r["categorie"] != "info"],
              "Zones W et D (avertissements : voltige, parachutage... ; zones dangereuses) - VFR non interdit")
     write_oa(f"zones_sup_{tag}.txt", [r for r in rows if r["categorie"] in (CAT_SUP_RADIO, CAT_SUP_VERIFIER)],
-             "Zones SUP AIP activables sans NOTAM (radio) et SUP non interpretes : verifier l'activite avant le vol")
+             "Zones SUP AIP activables sans NOTAM (radio) et zones de SUP AIP non interpretees : verifier l'activite avant le vol")
 
     cols = [k for k in rows[0].keys() if not k.startswith("_")] if rows else []
     with open(os.path.join(a.sortie, f"zones_{tag}.csv"), "w", encoding="utf-8-sig", newline="") as f:

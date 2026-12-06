@@ -348,16 +348,16 @@ let SNAP=null, map, sectorLayer, targetMarker, horsLayer=null, groups={}, polys=
 const F={fond:"Plan (Esri)",w:true,passe:false,pays:{},alt:true,altFt:6500,cat:{"active":true,"SUP AIP - activables":true,"SUP AIP - non interprete":true,"SUP AIP - activable, non activee":false,"SUP AIP - inactive (horaires)":false,"info":false}};
 const $=id=>document.getElementById(id);
 
-// « lire le SUP » devient un lien vers le PDF officiel du SIA
+// « lire le SUP AIP » devient un lien vers le PDF officiel du SIA
 function motifHtml(p){
   const m=esc(p.motif||"");
-  return p.sup_pdf ? m.replace(/lire le SUP/i,`<a href="${esc(p.sup_pdf)}" target="_blank" rel="noopener">lire le SUP ${esc(p.sup_aip||"")}</a>`) : m;
+  return p.sup_pdf ? m.replace(/lire le SUP(?: AIP)?/i,`<a href="${esc(p.sup_pdf)}" target="_blank" rel="noopener">lire le SUP AIP ${esc(p.sup_aip||"")}</a>`) : m;
 }
 // Dates du listing des SUP corrigees par le SIA (en rouge sur son site) : elles font foi sur celles du PDF
 const frDate=d=>d?d.split("-").reverse().join("/"):"";
 function supCorrige(p){
   const c=p.sup_corrige.split(","), q=c.length>1?"Dates de début et de fin":c[0]==="du"?"Date de début":"Date de fin";
-  return `${q} du SUP ${esc(p.sup_aip)} corrigée${c.length>1?"s":""} par le SIA : valide du ${frDate(p.sup_du)} au ${frDate(p.sup_au)||"?"}`
+  return `${q} du SUP AIP ${esc(p.sup_aip)} corrigée${c.length>1?"s":""} par le SIA : valide du ${frDate(p.sup_du)} au ${frDate(p.sup_au)||"?"}`
     +` (le listing fait foi sur le PDF)`;
 }
 function popupHtml(z){
@@ -376,7 +376,7 @@ function popupHtml(z){
   ${p.frequences?`<div class="info">Activité réelle : <b>${esc(p.frequences)}</b></div>`:""}
   ${p.telephones?`<div class="info">Tél. : <span class="tel">${esc(p.telephones)}</span>${p.gestionnaire?` <span class="muted">(${esc(p.gestionnaire.slice(0,70))})</span>`:""}</div>`:""}
   ${p.penetration?`<div class="info muted">Pénétration : ${esc(p.penetration)}</div>`:""}
-  <details><summary>Détails</summary>${p.notam?`NOTAM ${esc(p.notam)} (Q${esc(p.code)})`:"Sans NOTAM : SUP en vigueur d'après le listing SIA"} · ${z.dist} km au ${pad(z.brg,3)}°<br>Géométrie : ${esc(p.geometrie)}<br>
+  <details><summary>Détails</summary>${p.notam?`NOTAM ${esc(p.notam)} (Q${esc(p.code)})`:"Sans NOTAM : SUP AIP en vigueur d'après le listing SIA"} · ${z.dist} km au ${pad(z.brg,3)}°<br>Géométrie : ${esc(p.geometrie)}<br>
   ${p.item_d?`Item D : ${esc(p.item_d)}<br>`:""}
   ${p.sup_aip?`SUP AIP ${esc(p.sup_aip)} : ${esc(p.sup_titre)}${p.sup_pdf?` (<a href="${esc(p.sup_pdf)}" target="_blank" rel="noopener">PDF</a>)`:""}<br>`
     +(p.sup_du?`Valide du ${frDate(p.sup_du)} au ${frDate(p.sup_au)||"?"} (listing SIA)<br>`:""):""}
@@ -428,9 +428,9 @@ const CATS=["active",C_RADIO,C_VERIF,C_NA,C_IN,"info"];
 // case de sa categorie.
 const estW=z=>(z.p.code.startsWith("W")||z.p.code.startsWith("RD"))&&z.p.categorie==="active";
 const caseCochee=z=>estW(z)?F.w:F.cat[z.p.categorie]!==false;
-const GROUPES_AFF=[{label:"Zones actives (interdites VFR)",cats:["active"]},{label:"SUP activables",cats:[C_RADIO]},
-  {label:"SUP non interprété",cats:[C_VERIF],siPresent:true},{label:"SUP inactifs",cats:[C_NA,C_IN]},{label:"NOTAM d'information",cats:["info"]}];
-const CAT_LABEL={"active":"Zones actives","SUP AIP - activables":"SUP activables","SUP AIP - non interprete":"SUP non interprété","SUP AIP - activable, non activee":"SUP activable, non activée","SUP AIP - inactive (horaires)":"SUP inactive (hors horaires)","info":"NOTAM d'information"};
+const GROUPES_AFF=[{label:"Zones actives (interdites VFR)",cats:["active"]},{label:"Zones de SUP AIP activables",cats:[C_RADIO]},
+  {label:"Zones de SUP AIP non interprétées",cats:[C_VERIF],siPresent:true},{label:"Zones de SUP AIP inactives",cats:[C_NA,C_IN]},{label:"NOTAM d'information",cats:["info"]}];
+const CAT_LABEL={"active":"Zones actives","SUP AIP - activables":"Zone de SUP AIP activable","SUP AIP - non interprete":"Zone de SUP AIP non interprétée","SUP AIP - activable, non activee":"Zone de SUP AIP activable par NOTAM, non activée","SUP AIP - inactive (horaires)":"Zone de SUP AIP inactive","info":"NOTAM d'information"};
 const catColor=(p,col)=>p.categorie==="active"?(p.classe==="Q"?col("--amber"):col("--magenta")):(p.categorie===C_VERIF||p.categorie===C_RADIO)?col("--violet"):col("--grey");
 function renderOpts(){
   const zones=result?result.zones:[];
@@ -579,7 +579,7 @@ function renderList(){
   const nAct=zs.filter(z=>z.p.categorie==="active"&&!estW(z)).length, nZW=zs.filter(estW).length;
   $("summary").innerHTML=(result.hors?`<div class="hint" style="color:var(--warn)"><b>${Math.max(1,Math.round(result.hors.frac*100))} % du secteur hors de la zone relevée</b> (partie grisée) : les NOTAM n'y sont pas connus, une absence de zone n'y veut rien dire.</div>`:"")
     +(window._passe?`<div class="hint" style="color:var(--warn)"><b>Créneau terminé</b> : les zones ne sont affichées que pour un créneau à venir. Choisissez un autre jour dans l'onglet Secteur, ou cochez « Afficher aussi les créneaux terminés » dans l'onglet Affichage.</div>`:"")
-    +`<span class="chip act">${nAct} actives (interdites VFR)</span>`+(nZW?`<span class="chip" style="color:var(--amber)">${nZW} zones W et D</span>`:"")+`<span class="chip sup">${n(C_RADIO)} SUP activables</span>`+(n(C_VERIF)?`<span class="chip sup">${n(C_VERIF)} SUP non interprété(s)</span>`:"")
+    +`<span class="chip act">${nAct} actives (interdites VFR)</span>`+(nZW?`<span class="chip" style="color:var(--amber)">${nZW} zones W et D</span>`:"")+`<span class="chip sup">${n(C_RADIO)} zones de SUP AIP activables</span>`+(n(C_VERIF)?`<span class="chip sup">${n(C_VERIF)} zones de SUP AIP non interprétées</span>`:"")
     +(hidden?`<span class="chip inf">${hidden} masquées par les filtres</span>`:"");
   // Rappel des filtres en cours (ils sont memorises par le navigateur d'une carte a l'autre)
   const off=GROUPES_AFF.filter(g=>!g.cats.every(c=>F.cat[c])
@@ -630,13 +630,14 @@ function oaReleve(){
   const out=[`* Genere par la page Secteur VFR le ${new Date().toISOString().slice(0,16)}Z - releve SOFIA du ${m.genere}`,
     `* Perimetre : tout le releve (France et bande autour), sans secteur ni filtre d'affichage, plancher < FL${PLAFOND_FL}`,
     `* Fenetre du releve : ${m.fenetre[0]} -> ${m.fenetre[1]} ; horaires de chaque zone en lignes AA (UTC)`,
-    `* Toutes categories, y compris SUP inactifs et NOTAM d'information (voir la categorie en commentaire)`,
+    `* Toutes categories, y compris zones de SUP AIP inactives et NOTAM d'information (voir la categorie en commentaire)`,
     `* OUTIL D'AIDE - verifier le briefing officiel avant le vol`,""];
   const ps=SNAP.features.map(f=>f.properties).sort((a,b)=>(order[a.categorie]??9)-(order[b.categorie]??9)||String(a.nom).localeCompare(String(b.nom)));
   for(const p of ps) out.push(...oaBloc(p,""));
   return out.join("\n");
 }
 // « (NOTAM SUP x) » en fin de nom ; le numero du NOTAM n'est pas repete quand il est deja le nom de la zone
+const sansAccent=t=>String(t).normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 function oaRef(p){
   const r=[p.notam&&!String(p.nom).startsWith(p.notam)?p.notam:"", p.sup_aip?`SUP ${p.sup_aip}`:""].filter(Boolean).join(" ");
   return r?` (${r})`:"";
@@ -644,9 +645,9 @@ function oaRef(p){
 function oaBloc(p, heures){
   const out=[];
   {
-    out.push(`* ${p.notam||"sans NOTAM (listing SIA)"} Q${p.code} -${p.categorie} - geometrie : ${p.geometrie}`);
+    out.push(`* ${p.notam||"sans NOTAM (listing SIA)"} Q${p.code} - ${sansAccent(CAT_LABEL[p.categorie]||p.categorie)} - geometrie : ${p.geometrie}`);
     if(p.sup_aip) out.push(`* SUP AIP ${p.sup_aip} ${String(p.sup_titre).slice(0,90)}`);
-    if(p.sup_du) out.push(`* SUP valide du ${p.sup_du} au ${p.sup_au||"?"} (listing SIA${p.sup_corrige?", dates corrigees par le SIA":""})`);
+    if(p.sup_du) out.push(`* SUP AIP valide du ${p.sup_du} au ${p.sup_au||"?"} (listing SIA${p.sup_corrige?", dates corrigees par le SIA":""})`);
     if(p.sup_pdf) out.push(`* SUP AIP ${p.sup_aip} (PDF officiel) : ${p.sup_pdf}`);
     if(p.motif) out.push(`* ${p.motif}`);
     if(p.frequences) out.push(`* Activite reelle connue de : ${p.frequences}`);
@@ -816,11 +817,11 @@ function initSnapshot(s){
   const nl=s.meta.sup_non_lus||[];
   $("supNonLus").hidden=!nl.length;
   $("supNonLus").innerHTML=nl.length?`SUP AIP en vigueur non lus, zones non tracées : vérifier `
-    +nl.map(x=>`<a href="${esc(x.pdf)}" target="_blank" rel="noopener" title="${esc(x.titre)}">SUP ${esc(x.sup)}</a>`
+    +nl.map(x=>`<a href="${esc(x.pdf)}" target="_blank" rel="noopener" title="${esc(x.titre)}">SUP AIP ${esc(x.sup)}</a>`
       +` (${esc(x.titre.slice(0,70))}${x.titre.length>70?"…":""}, du ${dfr(x.du)} au ${dfr(x.au)})`).join(", ")+".":"";
   const sl=s.meta.sup_liste;
   if(sl) $("basesInfo").textContent+=` Liste des SUP AIP du SIA : ${sl.lu?`lue le ${dmy(parseZ(sl.lu))} à ${hm(parseZ(sl.lu))}Z`:"non lue"}`
-    +(sl.copie?" (site du SIA indisponible au dernier relevé)":"")+".";
+    +(sl.copie?" (le site du SIA n'a pas répondu au dernier relevé)":"")+".";
   $("nFrance").textContent=s.features.length;
   SNAP=s; const m=s.meta, gen=parseZ(m.genere), age=(Date.now()-gen)/6e4;
   const f0=parseZ(m.fenetre[0]), f1=parseZ(m.fenetre[1]);
@@ -828,8 +829,8 @@ function initSnapshot(s){
   $("snap").innerHTML=`Relevé SOFIA du ${dmy(gen)} à ${hm(gen)}Z (il y a ${age<90?Math.round(age)+" min":Math.round(age/60)+" h"})<br>`
     +`Couvre du ${dmy(f0)} ${hm(f0)}Z au ${dmy(f1)} ${hm(f1)}Z · ${m.nb_zones} zones ${PRESET?"dans ce secteur":"France"}`
     +(age>120?`<br>Relevé ancien : les activations récentes peuvent manquer.`:"")
-    +(sl&&sl.copie?`<br>Liste des SUP AIP non mise à jour (site du SIA indisponible) : `
-      +(sl.lu?`dates des SUP du ${dmy(parseZ(sl.lu))} à ${hm(parseZ(sl.lu))}Z.`:"SUP AIP non lus.") :"");
+    +(sl&&sl.copie?`<br>Liste des SUP AIP : le site du SIA n'a pas répondu au relevé de ${hm(gen)}Z ; `
+      +(sl.lu?`dates des SUP AIP lues le ${dmy(parseZ(sl.lu))} à ${hm(parseZ(sl.lu))}Z.`:"SUP AIP non lus.") :"");
   // jours couverts par le releve
   const days=[]; for(let d=new Date(Date.UTC(f0.getUTCFullYear(),f0.getUTCMonth(),f0.getUTCDate())); d<f1; d=new Date(+d+864e5)) days.push(d.toISOString().slice(0,10));
   $("jour").innerHTML=days.map(d=>`<option value="${d}">${d.split("-").reverse().join("/")}</option>`).join("");

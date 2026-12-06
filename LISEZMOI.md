@@ -129,6 +129,12 @@ Fermée, la zone du jour ne revient pas avant le lendemain (`localStorage`). Cod
 
 ## Catégories des zones
 
+Un SUP AIP est en vigueur ou non (listing du SIA) ; ce sont ses zones qui sont actives, activables ou inactives.
+Les libellés affichés le disent (« Zones de SUP AIP activables », « Zone de SUP AIP inactive : hors de ses
+horaires d'activité ») ; « SUP AIP » est écrit en toutes lettres, sauf dans la ligne `AN` des exports OpenAir
+(« SUP 042/26 », pour rester visible sur les instruments). Les identifiants internes des catégories (colonne
+`categorie`, filtres gardés par le navigateur) sont inchangés.
+
 **NOTAM écartés : activités sportives et récréatives et drones.** Les NOTAM de code Q `WP` (parachutage), `WB`
 (voltige), `WG` (vol à voile, parapente, treuillage) et `WU` (aéromodélisme, vols de drones) ne sont pas retenus,
 quelle que soit leur nature (création, modification ou suspension d'une activité de l'AIP ENR 5.5, activité
@@ -164,7 +170,7 @@ trigger NOTAM, qui ne fait qu'annoncer le SUP. Le listing est relu à chaque rel
   prolongé, les périodes qui finissaient (ou commençaient) avec le SUP sont étendues, horaires du PDF reconduits,
   avec la mention « dates prolongées par le listing SIA : horaires du PDF reconduits, à vérifier » ;
 - un SUP en vigueur d'après le listing mais cité par aucun trigger NOTAM (trigger expiré ou absent) est lu quand
-  même : ses zones apparaissent sans numéro de NOTAM, avec la mention « SUP en vigueur d'après le listing SIA (pas
+  même : ses zones apparaissent sans numéro de NOTAM, avec la mention « SUP AIP en vigueur d'après le listing SIA (pas
   de trigger NOTAM) ». Seuls les SUP dont le PDF donne des zones tracées sont concernés (pas les travaux
   d'aérodrome).
 
@@ -195,7 +201,7 @@ Périodes continues sur plusieurs jours, découpées jour par jour : « MON 0645
 Un format non reconnu garde la zone sur toute sa validité, marquée « horaire à vérifier ».
 Relevé du 20/10/2026 16:00Z : 0 horaire non interprété sur 838 zones.
 
-Dans le pop-up, « lire le SUP » est un lien vers le PDF officiel du SUP AIP sur le site du SIA.
+Dans le pop-up, « lire le SUP AIP » est un lien vers le PDF officiel du SUP AIP sur le site du SIA.
 
 ## RTBA et cartes AZBA
 
