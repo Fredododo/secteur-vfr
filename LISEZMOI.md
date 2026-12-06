@@ -130,8 +130,8 @@ Fermée, la zone du jour ne revient pas avant le lendemain (`localStorage`). Cod
 ## Catégories des zones
 
 Un SUP AIP est en vigueur ou non (listing du SIA) ; ce sont ses zones qui sont actives, activables ou inactives.
-Les libellés affichés le disent (« Zones de SUP AIP activables », « Zone de SUP AIP inactive : hors de ses
-horaires d'activité ») ; « SUP AIP » est écrit en toutes lettres, sauf dans la ligne `AN` des exports OpenAir
+Les libellés affichés le disent : « Zones de SUP AIP activables » pour les groupes de filtres, et sur la fiche
+la référence du SUP AIP suivie de l'état de la zone (« SUP AIP 146/26 · inactif : hors de ses horaires d'activité ») ; « SUP AIP » est écrit en toutes lettres, sauf dans la ligne `AN` des exports OpenAir
 (« SUP 042/26 », pour rester visible sur les instruments). Les identifiants internes des catégories (colonne
 `categorie`, filtres gardés par le navigateur) sont inchangés.
 

@@ -371,7 +371,7 @@ function popupHtml(z){
   <div class="sl">${z.slots.map(([a,b])=>`${hm(a)} - ${hm(b)}`).join("<br>")} <small>UTC</small></div>`}
   ${p.sup_corrige?`<div style="color:var(--warn)">${supCorrige(p)}</div>`:""}
   ${p.horaire_interprete&&p.horaire_interprete!=="oui"?`<div style="color:var(--warn)">Horaire non interprété : vérifier l'item D</div>`:""}
-  ${p.categorie!=="active"?`<div class="cat">${esc(CAT_LABEL[p.categorie]||p.categorie)}${p.motif?` : ${motifHtml(p)}`:""}</div>`:""}
+  ${p.categorie!=="active"?`<div class="cat">${esc(catLabel(p))}${p.motif?` : ${motifHtml(p)}`:""}</div>`:""}
   ${p.activation==="horaires SUP"?`<div class="cat" style="color:var(--muted)">Active selon les horaires du SUP AIP ${esc(p.sup_aip||"")}</div>`:""}
   ${p.frequences?`<div class="info">Activité réelle : <b>${esc(p.frequences)}</b></div>`:""}
   ${p.telephones?`<div class="info">Tél. : <span class="tel">${esc(p.telephones)}</span>${p.gestionnaire?` <span class="muted">(${esc(p.gestionnaire.slice(0,70))})</span>`:""}</div>`:""}
@@ -431,6 +431,9 @@ const caseCochee=z=>estW(z)?F.w:F.cat[z.p.categorie]!==false;
 const GROUPES_AFF=[{label:"Zones actives (interdites VFR)",cats:["active"]},{label:"Zones de SUP AIP activables",cats:[C_RADIO]},
   {label:"Zones de SUP AIP non interprétées",cats:[C_VERIF],siPresent:true},{label:"Zones de SUP AIP inactives",cats:[C_NA,C_IN]},{label:"NOTAM d'information",cats:["info"]}];
 const CAT_LABEL={"active":"Zones actives","SUP AIP - activables":"Zone de SUP AIP activable","SUP AIP - non interprete":"Zone de SUP AIP non interprétée","SUP AIP - activable, non activee":"Zone de SUP AIP activable par NOTAM, non activée","SUP AIP - inactive (horaires)":"Zone de SUP AIP inactive","info":"NOTAM d'information"};
+// Fiche et export : la reference du SUP AIP remplace « Zone de SUP AIP » (ex. « SUP AIP 146/26 · activable »)
+const SUP_ETAT={"SUP AIP - activables":"activable","SUP AIP - non interprete":"non interprété","SUP AIP - activable, non activee":"activable par NOTAM, non activé","SUP AIP - inactive (horaires)":"inactif"};
+function catLabel(p){ return p.sup_aip&&SUP_ETAT[p.categorie] ? `SUP AIP ${p.sup_aip} · ${SUP_ETAT[p.categorie]}` : (CAT_LABEL[p.categorie]||p.categorie); }
 const catColor=(p,col)=>p.categorie==="active"?(p.classe==="Q"?col("--amber"):col("--magenta")):(p.categorie===C_VERIF||p.categorie===C_RADIO)?col("--violet"):col("--grey");
 function renderOpts(){
   const zones=result?result.zones:[];
@@ -645,7 +648,7 @@ function oaRef(p){
 function oaBloc(p, heures){
   const out=[];
   {
-    out.push(`* ${p.notam||"sans NOTAM (listing SIA)"} Q${p.code} - ${sansAccent(CAT_LABEL[p.categorie]||p.categorie)} - geometrie : ${p.geometrie}`);
+    out.push(`* ${p.notam||"sans NOTAM (listing SIA)"} Q${p.code} - ${sansAccent(catLabel(p)).replace(" · "," - ")} - geometrie : ${p.geometrie}`);
     if(p.sup_aip) out.push(`* SUP AIP ${p.sup_aip} ${String(p.sup_titre).slice(0,90)}`);
     if(p.sup_du) out.push(`* SUP AIP valide du ${p.sup_du} au ${p.sup_au||"?"} (listing SIA${p.sup_corrige?", dates corrigees par le SIA":""})`);
     if(p.sup_pdf) out.push(`* SUP AIP ${p.sup_aip} (PDF officiel) : ${p.sup_pdf}`);
