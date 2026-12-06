@@ -18,6 +18,12 @@ suivantes. Seules les zones dont le plancher est **sous le FL115** sont relevée
 
 ## 1. Onglet « Secteur » : définir le vol
 
+- **France entière** (case en haut de l'onglet) : la carte et la liste montrent **toutes les zones du relevé**
+  (France et bande autour) pour le jour et le créneau choisis, sans secteur. Pratique la veille pour repérer d'un coup
+  d'œil les nouvelles zones : changez de **Jour** pour faire défiler les journées du relevé (le zoom est gardé). Les
+  options de l'onglet Affichage restent appliquées ; distances et caps de la liste sont comptés depuis le sommet.
+  L'export « Zones affichées » donne alors la France avec ces filtres. La case est gardée par le navigateur ; elle
+  n'existe pas sur une carte calculée pour un seul secteur.
 - **Sommet** (point de départ) :
   - tapez une partie du **nom du site, de la commune ou du code postal** dans le champ **Site** (sans vous soucier
     des accents ni des majuscules), puis choisissez dans la liste. Elle contient les ~1 400 sites de **décollage et de
@@ -76,7 +82,8 @@ privée ou après effacement des données du site, on repart des réglages par d
 ## 4. Onglet « Export » : fichier OpenAir
 
 - **Zones affichées (après filtres)** : exactement ce que montre la carte.
-- **Toutes les zones du secteur** : tout, sans tenir compte des filtres.
+- **Toutes les zones du secteur** : tout, sans tenir compte des filtres (en vue France entière : toutes les zones
+  du relevé pour le créneau choisi).
 - **France : tout le relevé** : toutes les zones du relevé (France et bande de 100 km autour), sans tenir compte
   du secteur ni des filtres, toutes catégories (la catégorie de chaque zone est en commentaire), avec leurs horaires
   sur les 48 h du relevé en lignes `AA`. Fichier d'environ 400 Ko et 900 zones.

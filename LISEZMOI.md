@@ -81,7 +81,8 @@ Générées à chaque relevé à partir de `carte_template.html` :
 - `index.html` lit `latest.json` à côté d'elle : version à héberger (GitHub Pages).
 
 La page a quatre onglets :
-- **Secteur** : sommet (site cherché par nom, commune ou code postal dans la liste officielle FFVL,
+- **Secteur** : case « France entière » (toutes les zones du relevé pour le jour et le créneau, sans secteur ;
+  filtres d'affichage appliqués ; gardée par le navigateur ; absente des cartes calculées pour un secteur), sommet (site cherché par nom, commune ou code postal dans la liste officielle FFVL,
   coordonnées décimales ou DMS, ou clic sur la carte), axe (degrés ou « viser un point »),
   ouverture, rayon, largeur au départ (10 km : demi-cercle derrière le site puis cône dont le sommet virtuel est
   reculé de (largeur/2)/tan(ouverture/2) ; 0 : cône depuis le site), jour (dans la fenêtre du relevé), créneau

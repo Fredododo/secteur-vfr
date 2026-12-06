@@ -147,6 +147,13 @@ body.collapsed #panel{display:none}
 
   <section role="tabpanel" id="p-secteur" aria-labelledby="t-secteur" class="tabp">
   <form id="form" autocomplete="off">
+    <fieldset id="fsFrance">
+      <legend>Étendue</legend>
+      <label class="opt"><input type="checkbox" id="france"><span><b>France entière</b> : toutes les zones du relevé
+        pour le jour et le créneau choisis, sans secteur</span><em></em></label>
+      <div class="hint">Le jour, le créneau et les options de l'onglet Affichage restent appliqués ; distances et caps
+        sont comptés depuis le sommet.</div>
+    </fieldset>
     <fieldset>
       <legend>Sommet</legend>
       <label class="f">Site (nom, commune ou code postal)
@@ -206,7 +213,7 @@ body.collapsed #panel{display:none}
 
   <section role="tabpanel" id="p-zones" aria-labelledby="t-zones" class="tabp" hidden>
   <fieldset>
-    <legend>Zones du secteur</legend>
+    <legend id="lgZones">Zones du secteur</legend>
     <div class="summary" id="summary"></div>
     <div class="hint" id="filtres"></div>
     <div id="list"></div>
@@ -345,7 +352,7 @@ const dmy=d=>`${pad(d.getUTCDate())}/${pad(d.getUTCMonth()+1)}/${d.getUTCFullYea
 const parseZ=s=>new Date(s.replace("Z",":00Z"));
 
 let SNAP=null, map, sectorLayer, targetMarker, horsLayer=null, groups={}, polys=[], result=null, pickMode=null;
-const F={fond:"Plan (Esri)",w:true,passe:false,pays:{},alt:true,altFt:6500,cat:{"active":true,"SUP AIP - activables":true,"SUP AIP - non interprete":true,"SUP AIP - activable, non activee":false,"SUP AIP - inactive (horaires)":false,"info":false}};
+const F={fond:"Plan (Esri)",france:false,w:true,passe:false,pays:{},alt:true,altFt:6500,cat:{"active":true,"SUP AIP - activables":true,"SUP AIP - non interprete":true,"SUP AIP - activable, non activee":false,"SUP AIP - inactive (horaires)":false,"info":false}};
 const $=id=>document.getElementById(id);
 
 // « lire le SUP AIP » devient un lien vers le PDF officiel du SIA
@@ -469,9 +476,9 @@ function onOpt(e){
   saveOpts(); refreshVis();
   if(e.type==="change") renderOpts();     // compteurs ; pas pendant la saisie pour garder le curseur
 }
-function saveOpts(){ try{ localStorage.setItem("secteurVFR.opts",JSON.stringify({w:F.w,passe:F.passe,alt:F.alt,altFt:F.altFt,cat:F.cat,fond:F.fond})); }catch(e){} }
+function saveOpts(){ try{ localStorage.setItem("secteurVFR.opts",JSON.stringify({france:F.france,w:F.w,passe:F.passe,alt:F.alt,altFt:F.altFt,cat:F.cat,fond:F.fond})); }catch(e){} }
 function loadOpts(){ try{ const o=JSON.parse(localStorage.getItem("secteurVFR.opts")||"null"); if(!o) return;
-  for(const k of ["w","passe","alt","altFt","fond"]) if(k in o) F[k]=o[k];
+  for(const k of ["france","w","passe","alt","altFt","fond"]) if(k in o) F[k]=o[k];
   // seules les categories qui existent encore sont reprises (les autres gardent leur valeur par defaut)
   if(o.cat) for(const c of Object.keys(F.cat)) if(typeof o.cat[c]==="boolean") F.cat[c]=o.cat[c];
 }catch(e){} }
@@ -522,7 +529,7 @@ function compute(){
   const sect=secteurPoly(P);
   const sectXY=sect.map(([a,b])=>proj(a,b));
   // Zones
-  const zones=[];
+  const zones=[], france=franceOn();
   for(const f of SNAP.features){
     const p=f.properties;
     if((p.plancher_ft||0)>=P.plaf*100) continue;
@@ -530,14 +537,14 @@ function compute(){
       if(y>x&&(F.passe||y>now)) slots.push([x,y]); }
     if(!slots.length) continue;
     const ring=f.geometry.coordinates[0], xy=ring.map(([lo,la])=>proj(la,lo));
-    if(!polysIntersect(xy,sectXY)) continue;
+    if(!france&&!polysIntersect(xy,sectXY)) continue;
     const cx=xy.reduce((s,q)=>s+q[0],0)/xy.length, cy=xy.reduce((s,q)=>s+q[1],0)/xy.length;
     let area=0; for(let i=0,j=xy.length-1;i<xy.length;j=i++) area+=(xy[j][0]+xy[i][0])*(xy[j][1]-xy[i][1]);
     zones.push({p,f,slots,termine:slots.every(([,y])=>y<=now),ll:ring,dist:Math.round(Math.hypot(cx,cy)/1000),brg:Math.round((Math.atan2(cx,cy)/D2R+360)%360),area:Math.abs(area/2)});
   }
   const order=Object.fromEntries(CATS.map((c,i)=>[c,i]));
   zones.sort((a,b)=>(order[a.p.categorie]-order[b.p.categorie])||(a.dist-b.dist));
-  result={P,w0,w1,sect,zones,hors:horsZone(P)};
+  result={P,w0,w1,sect,zones,france,hors:france?null:horsZone(P)};
   draw(); renderList();
 }
 function draw(){
@@ -545,7 +552,8 @@ function draw(){
   sectorLayer?.remove(); targetMarker?.remove(); horsLayer?.remove(); horsLayer=null;
   for(const g of Object.values(groups)) g.clearLayers(); polys=[];
   const cs=getComputedStyle(document.documentElement), col=k=>cs.getPropertyValue(k).trim();
-  sectorLayer=L.polygon(sect,{color:col("--navy"),weight:2,fillOpacity:.04,interactive:false}).addTo(map);
+  sectorLayer=L.polygon(sect,{color:col("--navy"),weight:2,fillOpacity:.04,interactive:false});
+  if(!result.france) sectorLayer.addTo(map);
   if(result.hors) horsLayer=L.polygon(result.hors.poly,{color:col("--warn"),weight:1.5,dashArray:"4 4",fillColor:col("--grey"),
     fillOpacity:.28,interactive:false}).addTo(map);
   if(window._target) targetMarker=L.circleMarker(window._target,{radius:4,color:col("--navy"),interactive:false}).addTo(map);
@@ -562,7 +570,11 @@ function draw(){
   }
   renderOpts();
   refreshVis();
-  map.fitBounds(sectorLayer.getBounds(),{padding:[20,20]});
+  if(!result.france){ map.fitBounds(sectorLayer.getBounds(),{padding:[20,20]}); window._franceVue=false; }
+  else if(!window._franceVue){      // une seule fois a l'entree dans la vue France (changer de jour garde le zoom)
+    window._franceVue=true;
+    map.fitBounds(polys.length?L.featureGroup(polys).getBounds():[[41.3,-5.2],[51.1,9.6]],{padding:[20,20]});
+  }
 }
 function refreshVis(){
   for(const p of polys){ const ok=visible(p._z);
@@ -575,6 +587,8 @@ function visible(z){ const p=z.p; return caseCochee(z)&&F.pays[p.pays]!==false
 function renderList(){
   if(!result) return;
   const zs=result.zones.filter(visible);
+  $("lgZones").textContent=result.france?"Zones du relevé (France entière)":"Zones du secteur";
+  $("dlComplet").firstChild.textContent=result.france?"Toutes les zones du relevé pour ce créneau ":"Toutes les zones du secteur ";
   const n=c=>zs.filter(z=>z.p.categorie===c).length;
   const hidden=result.zones.length-zs.length;
   $("badge").textContent=zs.length;
@@ -596,7 +610,7 @@ function renderList(){
   $("list").innerHTML=zs.map((z,i)=>{const p=z.p, c=catColor(p,k=>`var(${k})`);
     return `<button type="button" class="z" data-i="${result.zones.indexOf(z)}"><i style="background:${c}"></i>
       <div><b>${esc(p.titre||p.nom)}${p.sous_titre?` · ${esc(p.sous_titre)}`:""}</b><span>${esc(altDisplay(p.plancher))} – ${esc(altDisplay(p.plafond))} · ${z.slots.map(([a,b])=>hm(a)+"-"+hm(b)).join(" ")}Z${z.termine?" · terminé":""}</span></div>
-      <em>${z.dist} km/${pad(z.brg,3)}°</em></button>`;}).join("")||`<div class="hint">Aucune zone dans ce secteur pour ce créneau.</div>`;
+      <em>${z.dist} km/${pad(z.brg,3)}°</em></button>`;}).join("")||`<div class="hint">Aucune zone ${result.france?"dans le relevé":"dans ce secteur"} pour ce créneau.</div>`;
 }
 $("list").addEventListener("click",e=>{const b=e.target.closest(".z"); if(!b) return; const z=result.zones[+b.dataset.i];
   const ll=L.latLngBounds(z.ll.map(([lo,la])=>[la,lo])); map.fitBounds(ll,{maxZoom:10,padding:[40,40]});
@@ -606,9 +620,10 @@ $("list").addEventListener("click",e=>{const b=e.target.closest(".z"); if(!b) re
 // Perimetre d'export : zones affichees (filtres de la carte) ou toutes les zones du secteur (plancher < FL115)
 function oaHeader(complet){ const {P,w0,w1}=result;
   return [`* Genere par la page Secteur VFR le ${new Date().toISOString().slice(0,16)}Z - releve SOFIA du ${SNAP.meta.genere}`,
-    `* Sommet ${oaPt(P.lat,P.lon)} axe ${P.axe} ouverture ${P.ouv} rayon ${P.ray/1000} km largeur au depart ${P.larg/1000} km`,
+    result.france ? `* Vue France entiere : toutes les zones du releve (France et bande autour), sans secteur`
+      : `* Sommet ${oaPt(P.lat,P.lon)} axe ${P.axe} ouverture ${P.ouv} rayon ${P.ray/1000} km largeur au depart ${P.larg/1000} km`,
     `* Jour ${P.jour} creneau ${hm(w0)}-${hm(w1)} UTC`,
-    complet ? `* Perimetre : toutes les zones du secteur (sans filtre d'affichage), plancher < FL${P.plaf}`
+    complet ? `* Perimetre : toutes les zones du ${result.france?"releve pour ce creneau":"secteur"} (sans filtre d'affichage), plancher < FL${P.plaf}`
       : `* Perimetre : zones affichees - plancher < FL${F.alt?Math.min(P.plaf,F.altFt/100):P.plaf}`
         +(F.w?"":", sans zones W et D")+(Object.values(F.pays).some(v=>!v)?`, pays exclus : ${Object.keys(F.pays).filter(k=>!F.pays[k]).join(" ")}`:"")
         +(GROUPES_AFF.some(g=>!g.cats.every(c=>F.cat[c]))?`, categories masquees : ${GROUPES_AFF.filter(g=>!g.cats.every(c=>F.cat[c])).map(g=>g.label).join(", ")}`:""),
@@ -668,7 +683,7 @@ function oaBloc(p, heures){
 }
 function save(name,text){ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([text],{type:"text/plain"}));
   a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500); }
-const tag=()=>`${result.P.jour}_${Math.round(result.P.axe)}`;
+const tag=()=>`${result.P.jour}_${result.france?"france":Math.round(result.P.axe)}`;
 // Deux exports : zones affichees (filtres de la carte) ou toutes les zones du secteur (plancher < FL115)
 $("dlAff").onclick=()=>result&&save(`zones_${tag()}.txt`,oaZones(false));
 $("dlComplet").onclick=()=>result&&save(`zones_${tag()}_complet.txt`,oaZones(true));
@@ -750,6 +765,9 @@ $("jour").onchange=()=>{ updateSunDefaults(true); compute(); };
 ["lat","lon"].forEach(k=>$(k).addEventListener("change",()=>{ $("site").value=""; majClear(); window._target=null; updateSunDefaults(true); compute(); }));
 $("axe").addEventListener("change",()=>{ window._target=null; $("axeHint").textContent=""; compute(); });
 ["ouv","ray","larg","deb","fin"].forEach(k=>$(k).addEventListener("change",()=>compute()));
+// Vue France entiere : sans objet sur une carte calculee pour un seul secteur (elle ne contient que ses zones)
+function franceOn(){ return F.france&&!PRESET; }
+$("france").addEventListener("change",e=>{ F.france=e.target.checked; saveOpts(); compute(); });
 $("form").addEventListener("submit",e=>{ e.preventDefault(); compute(); });
 $("form").addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target.tagName==="INPUT"&&e.target.id!=="site"){ e.preventDefault(); compute(); } });
 
@@ -857,6 +875,7 @@ function initSnapshot(s){
 $("opts").addEventListener("change",onOpt);
 $("opts").addEventListener("input",e=>{ if(e.target.dataset.f==="altv") onOpt(e); });
 loadOpts(); initMap(); loadParams(); majClear(); renderOpts();
+$("france").checked=F.france; $("fsFrance").hidden=!!PRESET;
 try{ setPanel(localStorage.getItem("secteurVFR.panel")==="1"); }catch(e){ setPanel(false); }
 if(EMBED) initSnapshot(EMBED);
 else fetch("latest.json",{cache:"no-store"}).then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); }).then(initSnapshot)
