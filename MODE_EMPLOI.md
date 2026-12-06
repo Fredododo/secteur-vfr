@@ -87,6 +87,11 @@ privée ou après effacement des données du site, on repart des réglages par d
 - **France : tout le relevé** : toutes les zones du relevé (France et bande de 100 km autour), sans tenir compte
   du secteur ni des filtres, toutes catégories (la catégorie de chaque zone est en commentaire), avec leurs horaires
   sur les 48 h du relevé en lignes `AA`. Fichier d'environ 400 Ko et 900 zones.
+- **Adresse fixe** : le même fichier est en ligne à **https://fredododo.github.io/secteur-vfr/zones_france.txt**,
+  refait à chaque relevé (toutes les heures). L'adresse est rappelée sous les boutons, avec un bouton **Copier** :
+  à garder en favori sur le téléphone, ou à donner à un instrument qui sait charger un fichier d'espaces aériens
+  depuis une adresse. Attention : XCSoar 7.44 ignore les lignes `AA` et affiche donc toutes les zones des 48 h,
+  quelle que soit l'heure.
 
 Le fichier `.txt` est au format **OpenAir extended** (comme le fichier planeur-net de la FFVP) : classe `AC UNC`
 (espace non classé) et type `AY R` (réglementée), `AY Q` (dangereuse, zones W et D) ou `AY P` (interdite). Il garde

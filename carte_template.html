@@ -232,6 +232,9 @@ body.collapsed #panel{display:none}
       du secteur » ignore les filtres ; « France : tout le relevé » exporte toutes les zones du relevé (France et bande
       autour), sans secteur ni filtre, avec leurs horaires en lignes AA. Fichier .txt au format OpenAir (XCTrack, FlySkyHy, SeeYou…), cercles et arcs
       d'origine conservés.</div>
+    <div class="hint" id="adrFixe" hidden>Adresse fixe du fichier « France : tout le relevé », refait à chaque relevé
+      (toutes les heures) : <a id="adrFixeUrl" target="_blank" rel="noopener"></a>
+      <button type="button" class="btn" id="adrCopie" style="padding:2px 8px">Copier</button></div>
   </fieldset>
   </section>
 
@@ -687,6 +690,11 @@ const tag=()=>`${result.P.jour}_${result.france?"france":Math.round(result.P.axe
 // Deux exports : zones affichees (filtres de la carte) ou toutes les zones du secteur (plancher < FL115)
 $("dlAff").onclick=()=>result&&save(`zones_${tag()}.txt`,oaZones(false));
 $("dlComplet").onclick=()=>result&&save(`zones_${tag()}_complet.txt`,oaZones(true));
+// Adresse fixe de zones_france.txt (pages.py) : a cote de la page en ligne ; la page autonome carte.html renvoie au site
+{ const u=/^https?:/.test(location.protocol)?new URL("zones_france.txt",location.href).href:"https://fredododo.github.io/secteur-vfr/zones_france.txt";
+  $("adrFixeUrl").href=u; $("adrFixeUrl").textContent=u; $("adrFixe").hidden=!!PRESET;
+  $("adrCopie").onclick=()=>{ const ok=()=>{ $("adrCopie").textContent="Copiée"; setTimeout(()=>$("adrCopie").textContent="Copier",1500); };
+    navigator.clipboard?.writeText(u).then(ok,()=>getSelection().selectAllChildren($("adrFixeUrl"))) ?? getSelection().selectAllChildren($("adrFixeUrl")); }; }
 $("dlFrance").onclick=()=>SNAP&&save(`zones_france_${SNAP.meta.genere.slice(0,13).replace(/[-:]/g,"")}Z.txt`,oaReleve());
 
 /* ---------- Formulaire ---------- */

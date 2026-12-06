@@ -12,6 +12,97 @@ import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
+# ---------- Fichier OpenAir de tout le releve, a adresse fixe (zones_france.txt) ----------
+# Meme contenu que le bouton « France : tout le relevé » de la page (oaReleve dans carte_template.html) : a garder
+# identique. Refait a chaque releve et a chaque republication, pour les instruments qui chargent une adresse.
+FICHIER_FRANCE = "zones_france.txt"
+PLAFOND_FL = 115
+C_RADIO, C_VERIF = "SUP AIP - activables", "SUP AIP - non interprete"
+C_NA, C_IN = "SUP AIP - activable, non activee", "SUP AIP - inactive (horaires)"
+CATS = ["active", C_RADIO, C_VERIF, C_NA, C_IN, "info"]
+CAT_LABEL = {"active": "Zones actives", C_RADIO: "Zone de SUP AIP activable", C_VERIF: "Zone de SUP AIP non interprétée",
+             C_NA: "Zone de SUP AIP activable par NOTAM, non activée", C_IN: "Zone de SUP AIP inactive",
+             "info": "NOTAM d'information"}
+SUP_ETAT = {C_RADIO: "activable", C_VERIF: "non interprété", C_NA: "activable par NOTAM, non activé", C_IN: "inactif"}
+
+
+def _sans_accent(t):
+    import unicodedata
+    return "".join(c for c in unicodedata.normalize("NFD", str(t)) if not unicodedata.combining(c))
+
+
+def _cat_label(p):
+    if p.get("sup_aip") and p.get("categorie") in SUP_ETAT:
+        return f"SUP AIP {p['sup_aip']} · {SUP_ETAT[p['categorie']]}"
+    return CAT_LABEL.get(p.get("categorie"), p.get("categorie") or "")
+
+
+def _oa_ref(p):
+    nom, notam = str(p.get("nom") or ""), p.get("notam") or ""
+    r = " ".join(x for x in [notam if notam and not nom.startswith(notam) else "",
+                             f"SUP {p['sup_aip']}" if p.get("sup_aip") else ""] if x)
+    return f" ({r})" if r else ""
+
+
+def _oa_activation(creneaux):
+    import datetime as dt
+    z = lambda s: dt.datetime.strptime(s, "%Y-%m-%dT%H:%MZ")
+    iv = sorted((a, b) for a, b in ((z(a), z(b)) for a, b in (creneaux or [])) if b > a)
+    m = []
+    for a, b in iv:
+        if m and a <= m[-1][1]:
+            m[-1][1] = max(m[-1][1], b)
+        else:
+            m.append([a, b])
+    f = lambda t: t.strftime("%Y-%m-%dT%H:%MZ")
+    return [f"AA {f(a)}/{f(b)}" for a, b in m]
+
+
+def _oa_bloc(p):
+    out = [f"* {p.get('notam') or 'sans NOTAM (listing SIA)'} Q{p.get('code')} - "
+           f"{_sans_accent(_cat_label(p)).replace(' · ', ' - ')} - geometrie : {p.get('geometrie')}"]
+    if p.get("sup_aip"):
+        out.append(f"* SUP AIP {p['sup_aip']} {str(p.get('sup_titre'))[:90]}")
+    if p.get("sup_du"):
+        out.append(f"* SUP AIP valide du {p['sup_du']} au {p.get('sup_au') or '?'} (listing SIA"
+                   + (", dates corrigees par le SIA" if p.get("sup_corrige") else "") + ")")
+    if p.get("sup_pdf"):
+        out.append(f"* SUP AIP {p['sup_aip']} (PDF officiel) : {p['sup_pdf']}")
+    if p.get("motif"):
+        out.append(f"* {p['motif']}")
+    if p.get("frequences"):
+        out.append(f"* Activite reelle connue de : {p['frequences']}")
+    if p.get("telephones"):
+        out.append(f"* Telephone : {p['telephones']}")
+    if p.get("item_d"):
+        out.append(f"* Item D : {str(p['item_d'])[:150]}")
+    fq = re.match(r"^(?:(.+) )?(\d{3}\.\d{1,3})$", str(p.get("frequences") or "").split(" / ")[0])
+    out += ["AC UNC", f"AY {p['classe'] if p.get('classe') in ('R', 'Q', 'P') else 'R'}",
+            f"AN {str(p.get('nom'))[:45]}{' ' + fq[2] if fq else ''}{_oa_ref(p)}"]
+    if fq:
+        out.append(f"AF {fq[2]}")
+        if fq[1]:
+            out.append(f"AG {fq[1]}")
+    out += _oa_activation(p.get("creneaux"))
+    out += [f"AL {p.get('plancher')}", f"AH {p.get('plafond')}", *p.get("openair", []), ""]
+    return out
+
+
+def openair_france(snap):
+    m = snap["meta"]
+    order = {c: i for i, c in enumerate(CATS)}
+    out = [f"* Genere par le releve horaire Secteur VFR - releve SOFIA du {m['genere']}",
+           f"* Perimetre : tout le releve (France et bande autour), sans secteur ni filtre d'affichage, plancher < FL{PLAFOND_FL}",
+           f"* Fenetre du releve : {m['fenetre'][0]} -> {m['fenetre'][1]} ; horaires de chaque zone en lignes AA (UTC)",
+           "* Toutes categories, y compris zones de SUP AIP inactives et NOTAM d'information (voir la categorie en commentaire)",
+           "* Fichier refait a chaque releve (toutes les heures) : https://fredododo.github.io/secteur-vfr/" + FICHIER_FRANCE,
+           "* OUTIL D'AIDE - verifier le briefing officiel avant le vol", ""]
+    ps = sorted((f["properties"] for f in snap["features"]),
+                key=lambda p: (order.get(p.get("categorie"), 9), _sans_accent(str(p.get("nom"))).casefold()))
+    for p in ps:
+        out += _oa_bloc(p)
+    return "\n".join(out)
+
 
 def page_html(snap, preset=None, sites=None):
     """Page interactive (carte_template.html) avec le releve integre et, en option, un secteur pre-regle et la
@@ -78,10 +169,11 @@ def mode_emploi_html():
 
 def ecrire_pages(snap, dossier, sites=None):
     """Page interactive : carte.html (releve et sites integres, autonome, a partager), index.html (lit latest.json
-    et sites.json, pour l'hebergement en ligne), mode_emploi.html et sites.json (sites FFVL `sites`)."""
+    et sites.json, pour l'hebergement en ligne), mode_emploi.html, sites.json (sites FFVL `sites`) et
+    zones_france.txt (OpenAir de tout le releve, a adresse fixe)."""
     with open(os.path.join(HERE, "carte_template.html"), encoding="utf-8") as f:
         tpl = f.read()
-    pages = [("carte.html", page_html(snap, sites=sites)), ("index.html", tpl)]
+    pages = [("carte.html", page_html(snap, sites=sites)), ("index.html", tpl), (FICHIER_FRANCE, openair_france(snap))]
     aide = mode_emploi_html()
     if aide:
         pages.append(("mode_emploi.html", aide))
