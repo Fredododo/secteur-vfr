@@ -93,7 +93,8 @@ La page a quatre onglets :
 - **Zones** : liste cliquable des zones affichées (clic sur la carte = toutes les zones du point) ;
 - **Export** : OpenAir avec cercles et arcs natifs, trois boutons (« France : tout le relevé » exporte tout le relevé,
   sans secteur ni filtre, horaires en lignes `AA` ; le même fichier est publié à adresse fixe, `zones_france.txt`,
-  par `pages.py` à chaque relevé et republication : contenu à garder identique à `oaReleve`), dont : « Zones affichées (après filtres) » et
+  par `pages.py` à chaque relevé et republication : contenu à garder identique à `oaReleve` ; `xcsoar_repository`
+  le propose aux « User repositories » de XCSoar 7.44+, `update=` = date du relevé), dont : « Zones affichées (après filtres) » et
 « Toutes les zones du secteur » (sans filtres, plancher < FL115, suffixe `_complet`).
 Vérifié le 20/10/2026 : mêmes zones et créneaux que `zones_secteur.py --releve` (Jeufosse, 21/10).
 

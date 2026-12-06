@@ -95,13 +95,34 @@ def openair_france(snap):
            f"* Perimetre : tout le releve (France et bande autour), sans secteur ni filtre d'affichage, plancher < FL{PLAFOND_FL}",
            f"* Fenetre du releve : {m['fenetre'][0]} -> {m['fenetre'][1]} ; horaires de chaque zone en lignes AA (UTC)",
            "* Toutes categories, y compris zones de SUP AIP inactives et NOTAM d'information (voir la categorie en commentaire)",
-           "* Fichier refait a chaque releve (toutes les heures) : https://fredododo.github.io/secteur-vfr/" + FICHIER_FRANCE,
+           "* Fichier refait a chaque releve (toutes les heures) : " + URL_SITE + FICHIER_FRANCE,
            "* OUTIL D'AIDE - verifier le briefing officiel avant le vol", ""]
     ps = sorted((f["properties"] for f in snap["features"]),
                 key=lambda p: (order.get(p.get("categorie"), 9), _sans_accent(str(p.get("nom"))).casefold()))
     for p in ps:
         out += _oa_bloc(p)
     return "\n".join(out)
+
+
+# ---------- Depot XCSoar (« User repositories », XCSoar 7.44+) ----------
+# Meme format que https://download.xcsoar.org/repository. Le gestionnaire de fichiers de XCSoar signale une mise a
+# jour quand la date du fichier sur l'appareil est anterieure a `update` (une date, sans heure) ; l'option
+# « Auto update » (XCSoar 7.47) retelecharge au demarrage. Pas de sha256 : non verifie par XCSoar, et un cache de
+# GitHub Pages decale entre les deux fichiers ferait echouer la verification.
+FICHIER_DEPOT = "xcsoar_repository"
+URL_SITE = "https://fredododo.github.io/secteur-vfr/"
+
+
+def depot_xcsoar(snap):
+    g = snap["meta"]["genere"]
+    return "\n".join([
+        "name=FR-ASP-SecteurVFR.txt",
+        f"uri={URL_SITE}{FICHIER_FRANCE}",
+        "type=airspace",
+        "area=fr",
+        f"description=Zones actives NOTAM, SUP AIP et RTBA (Secteur VFR), releve du {g[8:10]}/{g[5:7]} {g[11:16]}Z",
+        f"update={g[:10]}",
+        ""])
 
 
 def page_html(snap, preset=None, sites=None):
@@ -170,10 +191,11 @@ def mode_emploi_html():
 def ecrire_pages(snap, dossier, sites=None):
     """Page interactive : carte.html (releve et sites integres, autonome, a partager), index.html (lit latest.json
     et sites.json, pour l'hebergement en ligne), mode_emploi.html, sites.json (sites FFVL `sites`) et
-    zones_france.txt (OpenAir de tout le releve, a adresse fixe)."""
+    zones_france.txt (OpenAir de tout le releve, a adresse fixe) et xcsoar_repository (depot XCSoar)."""
     with open(os.path.join(HERE, "carte_template.html"), encoding="utf-8") as f:
         tpl = f.read()
-    pages = [("carte.html", page_html(snap, sites=sites)), ("index.html", tpl), (FICHIER_FRANCE, openair_france(snap))]
+    pages = [("carte.html", page_html(snap, sites=sites)), ("index.html", tpl), (FICHIER_FRANCE, openair_france(snap)),
+             (FICHIER_DEPOT, depot_xcsoar(snap))]
     aide = mode_emploi_html()
     if aide:
         pages.append(("mode_emploi.html", aide))

@@ -234,7 +234,11 @@ body.collapsed #panel{display:none}
       d'origine conservés.</div>
     <div class="hint" id="adrFixe" hidden>Adresse fixe du fichier « France : tout le relevé », refait à chaque relevé
       (toutes les heures) : <a id="adrFixeUrl" target="_blank" rel="noopener"></a>
-      <button type="button" class="btn" id="adrCopie" style="padding:2px 8px">Copier</button></div>
+      <button type="button" class="btn" id="adrCopie" style="padding:2px 8px">Copier</button><br>
+      XCSoar 7.44 ou plus : coller <a id="depotUrl" target="_blank" rel="noopener"></a>
+      <button type="button" class="btn" id="depotCopie" style="padding:2px 8px">Copier</button> dans Configuration
+      › Site files › User repositories (mode expert), puis télécharger « FR-ASP-SecteurVFR.txt » dans le gestionnaire
+      de fichiers.</div>
   </fieldset>
   </section>
 
@@ -691,10 +695,13 @@ const tag=()=>`${result.P.jour}_${result.france?"france":Math.round(result.P.axe
 $("dlAff").onclick=()=>result&&save(`zones_${tag()}.txt`,oaZones(false));
 $("dlComplet").onclick=()=>result&&save(`zones_${tag()}_complet.txt`,oaZones(true));
 // Adresse fixe de zones_france.txt (pages.py) : a cote de la page en ligne ; la page autonome carte.html renvoie au site
-{ const u=/^https?:/.test(location.protocol)?new URL("zones_france.txt",location.href).href:"https://fredododo.github.io/secteur-vfr/zones_france.txt";
-  $("adrFixeUrl").href=u; $("adrFixeUrl").textContent=u; $("adrFixe").hidden=!!PRESET;
-  $("adrCopie").onclick=()=>{ const ok=()=>{ $("adrCopie").textContent="Copiée"; setTimeout(()=>$("adrCopie").textContent="Copier",1500); };
-    navigator.clipboard?.writeText(u).then(ok,()=>getSelection().selectAllChildren($("adrFixeUrl"))) ?? getSelection().selectAllChildren($("adrFixeUrl")); }; }
+// et du depot XCSoar (xcsoar_repository)
+{ const adr=f=>/^https?:/.test(location.protocol)?new URL(f,location.href).href:"https://fredododo.github.io/secteur-vfr/"+f;
+  const lien=(id,bt,u)=>{ $(id).href=u; $(id).textContent=u;
+    $(bt).onclick=()=>{ const ok=()=>{ $(bt).textContent="Copiée"; setTimeout(()=>$(bt).textContent="Copier",1500); }, sel=()=>getSelection().selectAllChildren($(id));
+      navigator.clipboard?navigator.clipboard.writeText(u).then(ok,sel):sel(); }; };
+  lien("adrFixeUrl","adrCopie",adr("zones_france.txt")); lien("depotUrl","depotCopie",adr("xcsoar_repository"));
+  $("adrFixe").hidden=!!PRESET; }
 $("dlFrance").onclick=()=>SNAP&&save(`zones_france_${SNAP.meta.genere.slice(0,13).replace(/[-:]/g,"")}Z.txt`,oaReleve());
 
 /* ---------- Formulaire ---------- */
