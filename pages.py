@@ -104,7 +104,7 @@ def openair_france(snap):
     return "\n".join(out)
 
 
-# ---------- Depot XCSoar (« User repositories », XCSoar 7.44+) ----------
+# ---------- Depot XCSoar (« User repositories », XCSoar 7.45+) ----------
 # Meme format que https://download.xcsoar.org/repository. Le gestionnaire de fichiers de XCSoar signale une mise a
 # jour quand la date du fichier sur l'appareil est anterieure a `update` (une date, sans heure) ; l'option
 # « Auto update » (XCSoar 7.47) retelecharge au demarrage. Pas de sha256 : non verifie par XCSoar, et un cache de

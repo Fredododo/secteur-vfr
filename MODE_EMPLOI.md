@@ -92,12 +92,15 @@ privée ou après effacement des données du site, on repart des réglages par d
   à garder en favori sur le téléphone, ou à donner à un instrument qui sait charger un fichier d'espaces aériens
   depuis une adresse. Attention : XCSoar 7.44 ignore les lignes `AA` et affiche donc toutes les zones des 48 h,
   quelle que soit l'heure.
-- **Dans XCSoar (7.44 ou plus), sans copier de fichier** : dans **Configuration › Site files**, passer en mode
-  expert et coller **https://fredododo.github.io/secteur-vfr/xcsoar_repository** dans **User repositories**
-  (plusieurs adresses : les séparer par `|`). Le fichier **FR-ASP-SecteurVFR.txt** apparaît alors dans le
-  gestionnaire de fichiers : le télécharger, puis le choisir comme fichier d'espaces aériens. Le gestionnaire signale
+- **Dans XCSoar (7.45 ou plus), sans copier de fichier** : menu **Config.** › **Configuration**, cocher **Expert**,
+  onglet **Fichiers du site** (en anglais *Site Files*), et coller
+  **https://fredododo.github.io/secteur-vfr/xcsoar_repository** dans **Dépôts utilisateur** (*User repositories* ;
+  plusieurs adresses : les séparer par `|`). Puis, sur la même page, **Espace aérien** › **Télécharger** : chercher
+  « SecteurVFR » et télécharger **FR-ASP-SecteurVFR.txt**, qui devient le fichier d'espaces aériens. Cette ligne
+  n'existe pas dans XCSoar 7.44 et avant (la page s'y appelle « Fichiers ») : mettre XCSoar à jour, ou copier
+  le fichier à la main. Le gestionnaire signale
   une mise à jour dès le lendemain (XCSoar ne compare que la date) ; on peut le retélécharger à tout moment pour avoir
-  le dernier relevé. Avec l'option **Auto update** (XCSoar 7.47), il est retéléchargé à chaque démarrage.
+  le dernier relevé. Avec l'option **Mise à jour auto** (*Auto update*, XCSoar 7.47), il est retéléchargé à chaque démarrage.
 
 Le fichier `.txt` est au format **OpenAir extended** (comme le fichier planeur-net de la FFVP) : classe `AC UNC`
 (espace non classé) et type `AY R` (réglementée), `AY Q` (dangereuse, zones W et D) ou `AY P` (interdite). Il garde
