@@ -138,6 +138,9 @@ affiche toutes les zones en permanence — vérifiez alors l'horaire dans le nom
   la base communautaire openAIP (non officielle) ; c'est indiqué dans la fiche
   de chaque zone. Ailleurs à l'étranger, une zone citée sans coordonnées est tracée avec le cercle du NOTAM
   (« approx. », pointillé).
+- Dans les **SUP AIP**, une limite décrite par une phrase (« puis la côte… », « la frontière… », « la rivière… ») et
+  non par des coordonnées est tracée en **ligne droite** entre ses deux points. Ces zones sont en pointillé, et leur
+  géométrie l'indique (« frontière/côte approx. »). Près de cette limite, se fier au PDF du SUP AIP.
 - Une zone désactivée **avant l'heure du relevé** n'y figure plus, même avec « créneaux terminés ».
 - Pour les **SUP AIP**, ce sont les dates du **listing des SUP du SIA** qui font foi (elles peuvent être corrigées
   en rouge, plus courtes ou plus longues que dans le PDF du SUP AIP). La page les applique ; un SUP AIP en vigueur sans
